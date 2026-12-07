@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css"><title>ふたりのボディメイク</title>
+</head>
+<body>
+<header><div class="brand">FB<span>·</span></div><div><div class="eyebrow">TOGETHER, STRONGER</div><h1>ふたりのボディメイク</h1></div><button id="logout" class="textbtn hidden">ログアウト</button></header>
+<main>
+<section id="setup" class="panel hidden">
+  <h2>アカウント</h2><p class="muted">2人それぞれアカウントを作って、同じペアルームに参加します。</p>
+  <label>メールアドレス<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+  <label>パスワード<input id="password" type="password" autocomplete="current-password" placeholder="6文字以上"></label>
+  <div class="actions"><button id="signup" class="primary">新規登録</button><button id="login">ログイン</button></div>
+  <p id="authmsg" class="notice"></p>
+</section>
+<section id="pair" class="panel hidden">
+  <h2>2人のルームを設定</h2><p class="muted">1人がルームを作成し、表示された招待コードをもう1人に共有してください。</p>
+  <label>あなたの表示名<input id="displayName" maxlength="24" placeholder="例：自分"></label>
+  <button id="createRoom" class="primary full">新しいルームを作る</button>
+  <div id="created" class="invite hidden"><span>招待コード</span><strong id="inviteCode"></strong><button id="copyCode">コピー</button></div>
+  <div class="join"><label>招待コード<input id="joinCode" maxlength="8" placeholder="8桁のコード"></label><button id="joinRoom" class="full">コードで参加</button></div>
+  <p id="pairmsg" class="notice"></p>
+</section>
+<section id="app" class="hidden">
+  <div class="hero"><div><div class="eyebrow light">YOUR SHARED FITNESS SPACE</div><h2>今日も、少しずつ。</h2><p id="roomLabel">ペアルーム</p></div><div class="heroMark">02</div></div>
+  <nav><button class="tab active" data-tab="today">今日</button><button class="tab" data-tab="progress">記録</button><button class="tab" data-tab="plan">週間プラン</button><button class="tab" data-tab="profile">設定</button></nav>
+  <section id="today" class="tabpage">
+    <div class="sectionhead"><div><div class="eyebrow">DAILY SESSION</div><h2>今日のメニュー</h2></div><span id="dateLabel" class="muted small"></span></div>
+    <div class="segmented"><button class="mode active" data-mode="strength">全身トレ</button><button class="mode" data-mode="walk">ウォーキング</button><button class="mode" data-mode="rest">休息日</button></div>
+    <div id="workoutList"></div>
+    <div class="completebar"><div><b id="doneCount">0 / 10</b><span class="muted small"> 完了</span></div><div class="progress"><i id="progressFill"></i></div></div>
+    <button id="saveWorkout" class="primary full">今日の達成を保存</button>
+  </section>
+  <section id="progress" class="tabpage hidden">
+    <div class="sectionhead"><div><div class="eyebrow">YOUR HISTORY</div><h2>体重・体型の記録</h2></div></div>
+    <div class="grid2">
+      <label>体重 (kg)<input id="weight" type="number" min="20" max="300" step="0.1" placeholder="例 70.5"></label>
+      <label>ウエスト (cm)<input id="waist" type="number" min="30" max="200" step="0.1" placeholder="例 80"></label>
+    </div>
+    <label>記録する人<select id="metricPerson"><option value="自分">自分</option><option value="彼女">彼女</option></select></label>
+    <button id="saveMetric" class="primary full">数値を保存</button>
+    <div class="sectionhead"><h3>最近の記録</h3></div><div id="history"></div>
+  </section>
+  <section id="plan" class="tabpage hidden">
+    <div class="eyebrow">WEEKLY ROUTINE</div><h2>週間プラン</h2><div id="weekPlan" class="weekgrid"></div>
+    <p class="muted small">筋トレは週2〜3回から。疲労や筋肉痛が強い日は休息日に変更してください。</p>
+  </section>
+  <section id="profile" class="tabpage hidden">
+    <div class="eyebrow">PAIR SETTINGS</div><h2>ペアルーム</h2><div class="panel inset"><p class="muted small">共有ルームの招待コード</p><strong id="settingsCode" class="code"></strong><button id="copySettings">コードをコピー</button></div>
+    <label>自分の表示名<input id="myName" maxlength="24"></label><button id="saveName" class="full">表示名を保存</button>
+    <p id="profileMsg" class="notice"></p>
+    <p class="muted small">共有記録は同じルームのメンバーに表示されます。体重などの情報を共有する相手に注意してください。</p>
+  </section>
+</section>
+<div id="toast" role="status"></div>
+</main>
+<footer>BUILT FOR TWO · MOVE AT YOUR PACE</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
