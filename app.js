@@ -101,10 +101,35 @@ async function loadHistory(){
   const all=[...cachedMetrics.map(x=>({...x,_type:"metric"})),...(ws||[]).map(x=>({...x,_type:"workout"}))]
     .sort((a,b)=>new Date(b.recorded_at||b.created_at)-new Date(a.recorded_at||a.created_at));
   const recent=all.slice(0,20);
-  $("history").innerHTML=recent.length?recent.map(x=>x._type==="metric"
-    ?`<div class="historyitem"><b>${x.person_label||"メンバー"} · 体型記録</b><div>${new Date(x.recorded_at).toLocaleDateString("ja-JP")}　体重 ${x.weight??"—"} kg　ウエスト ${x.waist??"—"} cm</div></div>`
-    :`<div class="historyitem"><b>トレーニング · ${x.kind==="strength"?"全身トレ":"ウォーキング"}</b><div>${x.logged_on}　${x.completed?.length||0}/${x.total} 種目達成</div></div>`).join("")
+  $("history").innerHTML=recent.length?recent.map(x=>{
+    const ownRecord=x.user_id===user.id;
+    const deleteButton=ownRecord
+      ?`<button type="button" class="delete-record" data-record-type="${x._type}" data-record-id="${x.id}" style="margin-top:8px;padding:6px 12px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#555;cursor:pointer">削除</button>`
+      :"";
+    return x._type==="metric"
+      ?`<div class="historyitem"><b>${x.person_label||"メンバー"} · 体型記録</b><div>${new Date(x.recorded_at).toLocaleDateString("ja-JP")}　体重 ${x.weight??"—"} kg　ウエスト ${x.waist??"—"} cm</div>${deleteButton}</div>`
+      :`<div class="historyitem"><b>トレーニング · ${x.kind==="strength"?"全身トレ":x.kind==="walk"?"ウォーキング":"休息日"}</b><div>${x.logged_on}　${x.completed?.length||0}/${x.total} 種目達成</div>${deleteButton}</div>`;
+  }).join("")
     :'<p class="muted small">まだ記録がありません。</p>';
+
+  $("history").querySelectorAll(".delete-record").forEach(button=>{
+    button.onclick=async()=>{
+      const type=button.dataset.recordType;
+      const id=button.dataset.recordId;
+      const table=type==="metric"?"metrics":"workouts";
+      const label=type==="metric"?"体重・ウエストの記録":"トレーニング記録";
+      if(!confirm(`この${label}を削除しますか？この操作は取り消せません。`))return;
+      button.disabled=true;
+      const {error}=await client.from(table).delete().eq("id",id).eq("room_id",room.id).eq("user_id",user.id);
+      if(error){
+        toast("削除できませんでした："+error.message);
+        button.disabled=false;
+        return;
+      }
+      toast("記録を削除しました");
+      await loadHistory();
+    };
+  });
 }
 $("chartPerson").onchange=()=>renderCharts(cachedMetrics);
 $("chartRange").onchange=()=>renderCharts(cachedMetrics);
